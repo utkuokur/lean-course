@@ -335,6 +335,7 @@ example (n : ℕ) (h : (n : ℤ) = 3) : ((n + 1 : ℕ) : ℤ) = 4 := by
   rw [h]
   norm_num
 
+
 /-
 ## `grw`
 

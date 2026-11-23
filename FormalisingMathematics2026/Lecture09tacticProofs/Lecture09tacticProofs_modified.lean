@@ -3,6 +3,7 @@ Copyright (c) 2026 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning, Kevin Buzzard, Bhavik Mehta
 -/
+-- Modified by Utku Okur, 2026
 module
 
 public import Mathlib.Tactic -- imports all of the tactics in Lean's maths library
@@ -147,7 +148,13 @@ A few more points of guidance:
   Edge-cases and side goals should be closed quickly with automation, whereas
   important steps and key theorems should be highlighted with focused tactics.
 * Tactics can be classified as rigid (predictable and focused) or flexible
-  (unpredictable and general). For example, `simp` and `grind` are classified as
+  (unpredictable and general).
+
+  `rigid`               `flexible`
+  predictable <-------> unpredictable
+  focused     <-------> general
+
+  For example, `simp` and `grind` are classified as
   flexible since they draw upon all of mathlib and their behavior can change as
   the library changes and more `@[simp]` and `@[grind]` tags are added. Flexible
   tactics (like `simp` and `grind`) with unpredictable output should not not be
@@ -155,7 +162,7 @@ A few more points of guidance:
 
 Here are two examples about convergence of sequences. Convergence is formalized
 using filters. E.g., `Filter.Tendsto f Filter.atTop (nhds 0)` means that `f(x)`
-tends to `0` and `x` tends to `+∞`. This avoids needing separate definitions
+tends to `0` as `x` tends to `+∞`. This avoids needing separate definitions
 for each variety of limit. These examples have slick proofs using filters,
 but you can give a more traditional proof by using `Metric.tendsto_atTop`.
 -/

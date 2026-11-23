@@ -70,3 +70,45 @@ example : double 2 = 4 := by
   rw [double_def]   -- the goal becomes `2 + 2 = 4`, which `rw` closes by itself
 
 #check nhds_def     -- the `_def` lemma of `nhds`
+
+/-
+## Usage of `rw`
+
+-- `rw` works here:
+example : s ⊆ f ⁻¹' (f '' s) := by
+  intro x hx
+  rw [Set.preimage]
+  simp only [Set.mem_image, Set.mem_ofPred_eq]
+  use x
+
+-- `rw` fails here:
+theorem unproven_fact : s ⊆ t ↔ ∀a, a ∈ s → a ∈ t := by
+  rw [Set.Subset]
+  sorry
+
+Last week, we explained this by saying that `rw` requires syntactical equality. This is correct, but not the full story. It turns out that syntactical equality does not require that the argument of `rw` is found letter-by-letter in the goal state. Rather, it means that the "internal expressions" Lean builds for them are the same. In the first example, the goal state before `rw` is
+
+x ∈ f ⁻¹' f '' s
+
+which is syntactically equal to
+
+x ∈ Set.preimage f (f '' s)
+
+In the second example, the goal state before `rw` is
+
+s ⊆ t ↔ ∀ a ∈ s, a ∈ t
+
+This is definitionally equal to
+
+s.Subset t ↔ ∀ a ∈ s, a ∈ t
+
+However, it is syntactically equal only to
+s ≤ t ↔ ∀ a ∈ s, a ∈ t
+OR
+LE.le s t ↔ ∀ a ∈ s, a ∈ t
+
+Because, in Mathlib, `⊆` on sets is notation for `≤`, i.e., for LE.le (This makes a poset, if you know what a poset is.) The internal expression contains `LE.le`, not `Set.Subset`, so `rw [Set.Subset]` finds nothing to rewrite.
+
+To see the internal expressions, we have to write `set_option pp.notation false in` before an example/lemma/theorem.
+
+-/
