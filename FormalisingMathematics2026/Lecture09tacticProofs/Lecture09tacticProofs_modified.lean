@@ -49,7 +49,7 @@ example : ∃ x ∈ Set.Icc (1.3 : ℝ) (1.4 : ℝ), x ^ 3 - x - 1 = 0 := by
   apply intermediate_value_Icc
   · norm_num
   · fun_prop
-  · norm_num
+  · simp ; norm_num
 
 /-
 The next pair of tactics deals with coercions. A coercion is a function that
@@ -57,6 +57,14 @@ has been registered as an instance so that Lean can apply it automatically.
 
 * `push_cast` pushes coercions inward.
 -/
+
+#check Nat.cast
+#check Int.cast
+
+example (x : ℕ) (y : ℤ) :
+@Int.cast ℝ _ ( (@Nat.cast ℤ _ x) - y )
+= (@Int.cast ℝ _ x) - (@Int.cast ℝ _ y) :=
+  Int.cast_sub (↑x) y
 
 example (x : ℕ) (y : ℤ) : (x - y : ℤ) = (x - y : ℝ) := by
   push_cast

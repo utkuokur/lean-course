@@ -12,7 +12,7 @@ public import Mathlib.Tactic -- imports all of the tactics in Lean's maths libra
 # Lecture 8: Classes
 -/
 
-set_option linter.style.longLine.maxLineLength 80 -- for lectures
+-- set_option linter.style.longLine.maxLineLength 80 -- for lectures
 
 @[expose] public section
 
@@ -49,7 +49,7 @@ One problem with this setup is that the algebraic data and axioms all
 carry the group structure as an explicit argument.
 -/
 
-#check MyGroup₁.one_mul
+-- #check MyGroup₁.one_mul
 
 
 /-
@@ -73,6 +73,9 @@ typeclass by using the `class` command instead of `structure`. Definitions can
 be marked as instances by using the `instance` command instead of `def`.
 -/
 
+-- `structure` -> `class`
+-- `def` -> `instance`
+
 class MyGroup (G : Type*) extends One G, Inv G, Mul G where
   one_mul (a : G) : 1 * a = a
   inv_mul_cancel (a : G) : a⁻¹ * a = 1
@@ -93,6 +96,10 @@ instance {α : Type*} : MyGroup (Equiv α α) where
   inv_mul_cancel := Equiv.self_trans_symm
   mul_assoc e1 e2 e3 := (e3.trans_assoc e2 e1)
 
+variable {α : Type*}
+
+
+
 /-
 There are many things to explain here. First, `One`, `Inv`, and `Mul` are
 existing typeclasses for types with a "one", an inverse, and a multiplication.
@@ -104,7 +111,6 @@ when you write `2 * 3`, Lean looks for an instance of `Mul ℕ`. You can use the
 -/
 
 #synth Mul ℕ
-
 
 /-
 For classes and instances to work, Lean must find an instance by looking only at
@@ -133,7 +139,9 @@ example (a : G) : Gᵐᵒᵖ := MulOpposite.op a
 
 -- multiplying in `Gᵐᵒᵖ` is multiplying in `G` in the reverse order
 example (a b : G) :
-    MulOpposite.op a * MulOpposite.op b = MulOpposite.op (b * a) := rfl
+    MulOpposite.op a * MulOpposite.op b = MulOpposite.op (b * a) :=
+    rfl
+
 
 /-
 The `extends` keyword means that `MyGroup` contains all of the fields of
@@ -148,7 +156,10 @@ than Lean inferring their value from the explicit arguments, Lean will instead
 look for an instance of that type in the same way that Lean looks for `Mul α`.
 -/
 
+variable {G : Type*} [hG : Group G]
+
 #check MyGroup.one_mul
+#check @MyGroup.one_mul G
 
 /-
 With this typeclass machinery in place, we can now prove basic properties
@@ -161,17 +172,57 @@ theorem MyGroup.mul_left_cancel (a b c : G) (h : a * b = a * c) : b = c := by
   rw [← one_mul b, ← inv_mul_cancel a, ← one_mul c, ← inv_mul_cancel a,
     mul_assoc, mul_assoc, h]
 
+
+
+open MulOpposite
+
 theorem MyGroup.mul_one (a : G) : a * 1 = a := by
-  sorry
+  apply MyGroup.mul_left_cancel a⁻¹
+  rw [<-mul_assoc, inv_mul_cancel, one_mul]
+
+example {a b : G} {h₁ : op a = op b} : a = b := op_inj.mp h₁
+
+
+variable {a b : G} {h₁ : op a = op b}
+#check (@op_inj G a b)
+#check (@op_inj G a b).mp
+#check (@op_inj G a b).mpr
+
+theorem MyGroup.mul_one' {G : Type} (a : G) [Group G] : a * 1 = a := by
+  have h₁ : (op 1) * (op a) = (op a) :=  mul_eq_right.mpr rfl
+  have h₂ := MulOpposite.op_mul a 1
+  rw [<-(MulOpposite.op_mul a 1)] at h₁
+  exact op_inj.mp h₁
+
+
+-- variable {G : Type} [Group G]
+-- #check Gᵐᵒᵖ
 
 theorem MyGroup.mul_inv_cancel (a : G) : a * a⁻¹ = 1 := by
-  sorry
+  apply MyGroup.mul_left_cancel a⁻¹
+  rw [<-mul_assoc, inv_mul_cancel]
+  rw [one_mul]
+  rw [mul_one]
+  -- sorry
 
 theorem MyGroup.inv_one : (1 : G)⁻¹ = 1 := by
-  sorry
+  apply MyGroup.mul_left_cancel 1
+  rw [MyGroup.mul_inv_cancel]
+  rw [one_mul]
 
 theorem MyGroup.mul_inv_rev (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹ := by
-  sorry
+  apply MyGroup.mul_left_cancel (a * b)
+  rw [MyGroup.mul_inv_cancel]
+  -- change 1 = (a * b) * (b⁻¹ * a⁻¹)
+  rw [ <- mul_assoc (a * b) b⁻¹ a⁻¹]
+  rw [ mul_assoc a b b⁻¹]
+  rw [MyGroup.mul_inv_cancel]
+  rw [mul_one]
+  rw [MyGroup.mul_inv_cancel]
+
+
+
+-- #synth MyGroup (Equiv α α)
 
 /-
 Typeclasses also allow results in mathlib to be stated in maximal generality.
@@ -182,19 +233,19 @@ stated for much more general algebraic structures.
 #check one_mul
 #check inv_mul_cancel
 #check mul_assoc
-#check mul_left_cancel
-#check mul_one
-#check mul_inv_cancel
-#check inv_one
-#check mul_inv_rev
+-- #check mul_left_cancel
+-- #check mul_one
+-- #check mul_inv_cancel
+-- #check inv_one
+-- #check mul_inv_rev
 
 /-
 This generality can result in some rather unusual algebraic structures.
 -/
 
-#check GroupWithZero
-#check AddGroupWithOne
-#check Distrib
+-- #check GroupWithZero
+-- #check AddGroupWithOne
+-- #check Distrib
 
 /-
 In practice, these exotic structures are rarely encountered in practice.
