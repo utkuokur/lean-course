@@ -36,7 +36,7 @@ example (P Q : Prop) (hP : P) : P ∧ Q := by
 ## `trivial`
 
 **Summary.** `trivial` tries a list of simple tactics, one after another, and
-succeeds as soon as one of them closes the goal. In Lean 4.34.1 the list is:
+succeeds as soon as one of them closes the goal. In Lean 4.36.0 the list is:
 * `assumption`: the goal is one of the hypotheses,
 * `rfl`: the goal is an equality whose two sides are the same,
 * `contradiction`: the hypotheses contradict each other, e.g. `h : False`,

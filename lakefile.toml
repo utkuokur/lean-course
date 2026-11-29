@@ -31,7 +31,7 @@ weak.linter.mathlibStandardSet = true
 [[require]]
 name = "mathlib"
 # version of mathlib to be used
-rev = "v4.34.1" 
+rev = "v4.36.0" 
 # the repo from which Lake downloads Mathlib
 git = "https://github.com/leanprover-community/mathlib4.git"
 

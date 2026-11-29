@@ -72,8 +72,6 @@ example (S T : Finset X) (h : S ≤ T) : S.image f ≤ T.image f :=
 
 -- There are constructions for all the basic operations you might want to do on finsets:
 
-#synth Union (Finset ℕ)           -- allows me to use ∪ on Finsets
-#synth Inter (Finset ℕ)           -- allows me to use ∩ on Finsets
 #synth Insert ℕ (Finset ℕ)        -- allows me to use insert
 #synth EmptyCollection (Finset ℕ) -- allows me to use ∅
 #synth LE (Finset ℕ)              -- ⊆ (on Finsets, `s ⊆ t` is notation for `s ≤ t`)
