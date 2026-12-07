@@ -5,10 +5,13 @@ import Mathlib.Order.Filter.Ultrafilter.Defs
 import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Tactic
 
+/-! Copyright etc -/
+
 open Set Finset Filter Ultrafilter
 
 set_option linter.style.whitespace false
 set_option linter.style.cdot false
+
 
 /-
 Given a number `r` of colors, `coloring` is a function
@@ -127,7 +130,7 @@ theorem van_der_Waerden_finite_dom {m : ℕ} (r : ℕ) (hm : m > 0) :
     intro n
     exact (h_contra n).choose_spec
 
-  let A : ℕ -> (Fin r) -> Set ℕ := fun k t n => C n k = t
+  let A : ℕ -> (Fin r) -> Set ℕ := fun k t => {n | C n k = t}
   have hA : ∀ k, ∃! t, A k t ∈ 𝒰 := by
     intro k
     apply existsUnique_of_exists_of_unique
@@ -161,7 +164,7 @@ theorem van_der_Waerden_finite_dom {m : ℕ} (r : ℕ) (hm : m > 0) :
   simp only [Set.mem_range, AP, Subtype.exists, Finset.mem_range, exists_prop, forall_exists_index,
     and_imp, forall_apply_eq_imp_iff₂] at h_mono
   let S : (Fin m) → Set ℕ :=
-    fun i n => C n (a₀ + i.val * d) = t
+    fun i => {n | C n (a₀ + i.val * d) = t}
   have hS : ∀i, S i ∈ 𝒰 := by
     intro i
     dsimp [S]
@@ -224,7 +227,7 @@ theorem van_der_Waerden_finite_dom_pos {m : ℕ} (r : ℕ) (hr : r > 0) (hm : m 
 
 theorem vdW_pos (r m : ℕ) (hr : r > 0) (hm : m > 0) : 0 < vdW r m hr hm  := by
   refine Nat.zero_lt_of_ne_zero ?_
-  by_contra! h
+  by_contra h
   let A:= { N : ℕ | N > 0 ∧ ∀ c : coloring r, has_mono_AP hm c N }
   obtain ⟨N, hN⟩ := van_der_Waerden_finite_dom r hm
   let zero_fun : coloring r := (fun _ => ⟨0, hr⟩)
@@ -236,7 +239,6 @@ theorem vdW_pos (r m : ℕ) (hr : r > 0) (hm : m > 0) : 0 < vdW r m hr hm  := by
   have h₂: vdW r m hr hm ∈ A := Nat.sInf_mem hA_nonempty
   rw [h] at h₂
   exact Nat.not_succ_le_zero 0 h₂.1
-
 
 /-
 the van der Waerden of k and l, `vdW(k,l)` is the smallest `n` so that:
