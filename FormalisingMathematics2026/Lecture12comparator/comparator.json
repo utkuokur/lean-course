@@ -1,0 +1,6 @@
+{
+"challenge_module": "FormalisingMathematics2026.Lecture12comparator.Challenge",
+"solution_module": "FormalisingMathematics2026.Lecture12comparator.Solution",
+"theorem_names": ["comm_example", "small", "extra"],
+"permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

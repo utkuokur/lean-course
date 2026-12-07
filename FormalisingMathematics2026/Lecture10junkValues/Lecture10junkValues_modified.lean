@@ -27,22 +27,29 @@ There are several ways to formalize these definitions in Lean. One way
 would be to restrict the definitions to the subtype where they are defined.
 -/
 
-noncomputable def div_subtype (x : ℚ) (y : {t : ℚ // t ≠ 0}) : ℚ :=
-  sorry
-
+def div_subtype (x : ℚ) (y : {t : ℚ // t ≠ 0}) : ℚ :=
+  x / y.val
 /-
 The problem with this approach is that you cannot directly plug a rational
 number into this definition because there is no coercion `ℚ → {t : ℚ // t ≠ 0}`.
 -/
+-- div_subtype 1 2
 
-#check div_subtype 1 ⟨2, two_ne_zero⟩
+-- #check div_subtype 1 ⟨2, two_ne_zero⟩
 
+#eval div_subtype 1 ⟨2, by exact two_ne_zero⟩
+
+def div_hypothesis' (x : ℚ) (y : ℚ) (hy : y ≠ 0) : ℚ :=
+  x / y
 /-
 Another way would be to add hypotheses to the definitions.
 -/
 
 def div_hypothesis (x : ℚ) (y : ℚ) (hy : y ≠ 0) : ℚ :=
-  sorry
+  x / y
+
+#check div_hypothesis 1 2 two_ne_zero
+#eval div_hypothesis 1 2 two_ne_zero
 
 /-
 The problem is still that every single time you want to write down division,
@@ -71,9 +78,13 @@ dropped entirely from certain theorems.
 -/
 
 #check Nat.mul_sub
-#check div_div
+#check div_div -- b,c ≠ 0
+
+
 #check pow_card_eq_one'
 #check orderOf_dvd_iff_pow_eq_one
+-- order(x)=0 iff there is no n s.t. x^n=0
+
 #check Subgroup.index_inf_le
 #check tsum_mul_left
 #check tprod_inv
@@ -102,9 +113,18 @@ since the theorem statements make perfect sense without them.
 For example, the following theorem is false without the
 additional hypotheses that `f` and `g` are differentiable.
 -/
+#check deriv_add
+#check Differentiable
 
-example (f g : ℝ → ℝ) : deriv (f + g) = deriv f + deriv g := by
-  sorry
+example (f g : ℝ → ℝ)
+  : deriv (f + g) = deriv f + deriv g := by sorry
+
+example (f g : ℝ → ℝ) (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
+  : deriv (f + g) = deriv f + deriv g := by
+  ext x
+  apply deriv_add
+  exact Differentiable.differentiableAt hf
+  exact Differentiable.differentiableAt hg
 
 /-
 Junk values can also make it harder to determine when a definition will behave
@@ -114,7 +134,7 @@ as expected. For example, the following theorem is false, but can you see why?
 open Filter in
 example (a : ℕ → ℝ) (L : ℝ)
     (h : Tendsto (fun N ↦ ∑ n ∈ Finset.range N, a n) atTop (nhds L)) :
-    ∑' n : ℕ, a n = L :=
+    ∑' n : ℕ, a n = L := by
   sorry
 
 /-

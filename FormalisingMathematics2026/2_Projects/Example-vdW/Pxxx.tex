@@ -1,0 +1,443 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath, amsthm, amssymb, amsfonts, mathtools, xcolor, caption}
+
+\numberwithin{equation}{section}
+
+\usepackage{etoolbox}
+\usepackage[margin=1in]{geometry}
+
+\DeclareMathAlphabet{\mymathbb}{U}{BOONDOX-ds}{m}{n}
+
+\usepackage[colorlinks, allcolors=blue, hypertexnames=false]{hyperref}
+\usepackage[noabbrev, nameinlink]{cleveref}
+
+\usepackage{comment}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%       Theorem Environments            %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{aliascnt}
+
+\newtheorem{theorem}{Theorem}[section]
+
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\crefname{lemma}{Lemma}{Lemmas}
+
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\crefname{corollary}{Corollary}{Corollaries}
+
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{proposition}{Proposition}{Propositions}
+
+\theoremstyle{definition}
+\newtheorem{upperbound}{Upper Bound}
+\newtheorem{remark}{Remark}
+\newtheorem{definition}{Definition}
+\newtheorem{notation}{Notation}
+\newtheorem{example}{Example}
+
+\newaliascnt{conjecture}{theorem}
+\newtheorem{conjecture}[conjecture]{Conjecture}
+\aliascntresetthe{conjecture}
+\crefname{conjecture}{Conjecture}{Conjectures}
+
+\newaliascnt{openproblem}{theorem}
+\newtheorem{openproblem}[openproblem]{Open Problem}
+\aliascntresetthe{openproblem}
+\crefname{openproblem}{Open Problem}{Open Problems}
+\crefname{upperbound}{Upper Bound}{Upper Bounds}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%               New Commands            %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\ev}[1]{( #1 )}
+\newcommand{\ew}[1]{\left( #1 \right)}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%               Document                %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\let\underbrace\LaTeXunderbrace
+\let\overbrace\LaTeXoverbrace
+
+\newcommand{\colours}[1]{[#1]}
+\newcommand{\alphabet}[1]{A_{#1}}
+\newcommand{\dom}{\operatorname{dom}}
+
+
+\begin{document}
+
+\section*{The van der Waerden Conjecture}
+\refstepcounter{section}
+
+For $n\in\N_{>0}$, write
+\[
+[n] := \{1,\ldots,n\}.
+\]
+and 
+\[
+[n]_0 := \{0,\ldots,n-1\}.
+\]
+Throughout, we use additive notation for the binary operation in a monoid. 
+
+\begin{definition}[Homothetic copy]
+Given a commutative monoid $M$, a subset $S\subseteq M$, an element $a\in M$ and a positive integer $d$, then $a+dS:= \{ a+ id : i\in S \}$ is called a \textit{homothetic copy} of $S$.
+\end{definition}
+
+\begin{definition}[Arithmetic progression]
+\label{def:AP}
+Let $m,d\in\N_{>0}$ and $a\in \N$. An \textit{$m$-term arithmetic progression}
+in $\N$ is a set of the form
+\[
+A=\{a+id : i=0,\ldots,m-1\},
+\]
+The number $d$ is its
+\textit{common difference}.
+\end{definition}
+
+Take $M:= \N$ and $a\in \N$. Fix positive integers $m,d\in \N^+$. Let  $S := [m]_0$, Then, the homothetic copy $a+dS$ is an $m$-term AP, with common difference $d$.
+
+
+
+\begin{definition}
+Given a commutative monoid $M$, and a coloring $M\to[r]$, then a subset $S\subseteq M$ is \textit{monochromatic}, provided there is some $i\in [r]$ such that $c\ev{S}=i$. 
+\end{definition}
+
+\begin{definition}[Filter, ultrafilter]
+\label{def:filter}
+Let $X$ be a set. A \textit{filter} on $X$ is a family $\mathcal F$ of subsets of $X$ such that
+\begin{enumerate}
+\item[(F1)] $X\in\mathcal F$ and $\emptyset\notin\mathcal F$;
+\item[(F2)] if $A,B\in\mathcal F$, then $A\cap B\in\mathcal F$;
+\item[(F3)] if $A\in\mathcal F$ and $A\subseteq B\subseteq X$, then $B\in\mathcal F$.
+\end{enumerate}
+An \textit{ultrafilter} on $X$ is a filter $\mathcal U$ such that for every $A\subseteq X$, either $A$ or $X\setminus A$ lies in $\mathcal U$. %(Both cannot lie in $\mathcal U$: their intersection is $\emptyset$, so (F2) would contradict (F1).)
+\end{definition}
+In the literature, a family of subsets $\mathcal{F}$ satisfying the conditions (F1)-(F3) is sometimes called a ``proper'' filter, whereas a filter is taken as a family satisfying (F2)-(F3). Note that $ \emptyset \in \mathcal{F}$ if and only if $\mathcal{F} = \mathcal{P}\ev{X}$.
+
+\begin{definition}[Cofinite filter]
+\label{ex:cofinite}
+If $X$ is infinite, then $\mathcal F_{\mathrm{cof}}\ev{X}:=\{A\subseteq X : X\setminus A\text{ is finite}\}$ is a filter on $X$, the \textit{cofinite filter}, as follows:
+\begin{enumerate}
+\item (F1) holds, since $X\setminus X=\emptyset$ is finite and in $\mathcal{F}_{\mathrm{cof}}$\ $X\setminus\emptyset=X$ is infinite.
+
+\item (F2) holds as follows: Let $A,B \in \mathcal{F}_{\mathrm{cof}}$ be given. Since $X\setminus A$ and $X\setminus B$ are finite sets, $\mathcal{F}_{\mathrm{cof}}$ 
+then $X\setminus(A\cap B)=(X\setminus A)\cup(X\setminus B)$ is also finite, and so $ A \cap B \in \mathcal{F}_{\mathrm{cof}}\ev{X}$.
+
+\item (F3) holds as follows: Let $A \in \mathcal{F}_{\mathrm{cof}}\ev{X}$ be given. Assume $A\subseteq B\subseteq X$  then $X\setminus B\subseteq X\setminus A$. Since  $X\setminus A$  finite  $X\setminus B$ is finite. Hence $B\in\mathcal{F}_{\mathrm{cof}}\ev{X}$.
+\end{enumerate}
+\end{definition}
+
+Given $M\in \N$, let 
+$\Gamma_M := \{n\in\N : n>M \}$. Note that $\Gamma_M \in \mathcal{F}_{\mathrm{cof}}\ev{\N}$.
+
+\begin{definition}
+Let $(P,\leq)$ be a partially ordered set (poset). 
+\begin{enumerate}
+\item An element $x\in P$ is a \textit{maximal} element if for any $y\in P$, if $x\leq y$ then $x=y$.
+\item Given $x,y \in P$, $x$ and $y$ are comparable if $x\leq y$ or $y\leq x$. 
+\item A \textit{chain} in $P$ is a subset $\mathcal C\subseteq P$ so that any pair of elements of $\mathcal{C}$ are comparable.
+\end{enumerate}
+
+\end{definition}
+
+\begin{lemma}[Zorn's lemma]
+If $P$ is a nonempty poset and every nonempty chain in $P$ has an upper bound in $P$, then $P$ has a \textit{maximal element}. 
+\end{lemma}
+The proof of Zorn's lemma is skipped here. Zorn's lemma is equivalent to the Axiom of Choice over ZF.
+
+\begin{lemma}
+\label{lem:extend_by_A}
+Given a set $X$ and a subset $A$ of $X$ and a filter $\mathcal{G}$ on $X$, then there is a filter
+$$
+\mathcal{G}[A] := \{B\subseteq X : A\cap C\subseteq B\text{ for some }C\in\mathcal G\}
+$$
+on $X$ such that $A\in \mathcal{G}$ and $\mathcal{G} \subseteq \mathcal{G}[A] $.
+\end{lemma}
+\begin{proof}
+Note that $\mathcal G \subseteq \mathcal G[A]$, as for any $B \in \mathcal{G}$, we can take $C:= B$ so that $A\cap C = A\cap B \subseteq B$, which implies $B\in \mathcal G[A]$. Furthermore, taking $C:=A$, we have $A \cap C \subseteq A$, which implies $A\in \mathcal G[A]$.
+
+We claim that $\mathcal G[A]$ is a filter on $X$. 
+\begin{enumerate}
+\item As $\mathcal{G}$ is a filter on $X$, we have $X\in \mathcal{G}$. Since we also have $\mathcal{G} \subseteq \mathcal{G}[A]$, it follows that $X\in \mathcal{G}[A]$. As $\mathcal{G}$ is a filter on $X$, we have $\emptyset \notin \mathcal{G}$. Assume for a contradiction that $\emptyset \in \mathcal{G}[A]$. Then, there is some $C\in \mathcal{G}$ so that $A \cap C \subseteq \emptyset$ which implies $A \cap C = \emptyset$. Then, $C \subseteq X \setminus A$. By (F3), we obtain $X \setminus A \in \mathcal{G}$, which contradicts the assumption. 
+\item Let $D,E \in \mathcal{G}[A]$ then $D \cap E\in \mathcal{G}[A]$. From the definition of $\mathcal{G}
+[A]$, there are some $ C , C' \in \mathcal{G}$ such that $A \cap  C \subseteq D $ , and $A \cap  C' \subseteq E $.
+$$
+A \cap ( C\cap C' )\subseteq D \cap E
+$$ 
+From condition (F2), as $\mathcal{G}$ is a filter, we know that $C,C' \in \mathcal{G}$ implies $C \cap C' \in \mathcal{G}$ and $D, E \in \mathcal{G}$ implies $D \cap E \in \mathcal{G}$. 
+
+Therefore, $D \cap E \in \mathcal{G}[A]$.
+
+\item Let $D \in \mathcal{G}[A]$ be given. Assume $D \subseteq E \subseteq X$. By the definition of $\mathcal{G}[A]$, we know that $A \cap C \subseteq D$, for some $C\in\mathcal{G}$. Then, $A \cap C \subseteq D \subseteq E $, which implies by transitivity that $A \cap C \subseteq E$. Hence, $E\in \mathcal{G}[A]$.
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Ultrafilter lemma]
+\label{lem:ultrafilter}
+Let $X$ be a set and let $\mathcal F$ be a filter on $X$. Then there is an ultrafilter $\mathcal U$ on $X$ such that $\mathcal F\subseteq\mathcal U$.
+\end{lemma}
+\begin{proof}
+Let $\mathcal{F}$ be a filter on $X$. Let $P$ be the set of all filters $\mathcal G$ on $X$ with $\mathcal F\subseteq \mathcal G$, partially ordered by inclusion. Then $P\neq\emptyset$, since $\mathcal F\in P$. 
+
+We claim that any nonempty chain has an upper bound in $P$. Let $\mathcal C\subseteq P$ be a nonempty chain. Define $\mathcal G_\ast:=\bigcup\mathcal C$. To see that $G_\ast \in P$, first note that $\mathcal{F} \subseteq G_\ast$. Second, $\mathcal G_\ast$ is a filter on $X$:
+\begin{enumerate}
+\item $X \in G_\ast$ as follows: The chain $\mathcal{C}$ is nonempty, so $\mathcal{G} \in \mathcal{C}$ for some $\mathcal{G}$. By (F1), $X\in \mathcal{G}$. Then, $X\in \mathcal{G}_{\ast} = \bigcup \mathcal{C}$.
+
+$\emptyset \notin \mathcal{G}_\ast$ as follows:
+Suppose, for contradiction, that $\emptyset \in \mathcal{G}_\ast$ then there is some $\mathcal{G} \in \mathcal{C}$ such that $\emptyset \in \mathcal{G}$. This contradicts that $\mathcal{G}$ is a filter. 
+
+\item Given $D,E \in  \mathcal{G}_\ast$, then $D \cap E \in  \mathcal{G}_\ast$ as follows:
+There are some $\mathcal{G}_1, \mathcal{G}_2\in \mathcal{C}$ such that $D \in \mathcal{G}_1 $ and $E \in \mathcal{G}_2 $. As $\mathcal{C}$ is a chain, $\mathcal{G}_1 \subseteq \mathcal{G}_2$ or $\mathcal{G}_2 \subseteq \mathcal{G}_1$. Without loss of generality, we may assume $\mathcal{G}_1 \subseteq \mathcal{G}_2$. If follows that $D \in \mathcal{G}_2$. Then, $D\cap E \in \mathcal{G}_2 \in \mathcal{C}$. In particular, $D\cap E \in\mathcal{G}_\ast = \bigcup \mathcal{C} $.
+
+
+
+\item Assume $D\in \mathcal{G}_\ast$ and $D \subseteq E \subseteq X$. Then, there is some filter $\mathcal{G} \in \mathcal{C}$ such that $D\in \mathcal{G}$. As $\mathcal{G}$ is a filter, condition (F3) implies $E\in \mathcal{G}$. So, $E\in \mathcal{G}_\ast $. 
+\end{enumerate}
+
+Therefore, $\mathcal G_\ast \in P$. Clearly, $\mathcal G_\ast$ is an upper bound of $\mathcal{C}$. We conclude by Zorn's Lemma that there is a maximal element $\mathcal{U}$ in $P$. By the definition of $P$, we know that $\mathcal{U}$ satisfies $\mathcal{F} \subseteq \mathcal{U}$. 
+
+Finally, we show that $\mathcal{U}$ is an ultrafilter: Let $A$ be a subset of $X$. It suffices to show that $A \in \mathcal{U}$ or $(X\setminus A) \in \mathcal{U}$. If $A = X$, then $A\in \mathcal{U}$ by the definition of filter (F1). Similarly, if $A = \emptyset$, then $X\setminus A = X \in \mathcal{U}$. Assume now that $\emptyset \neq A \neq X$. Suppose, for a contradiction, $A\notin \mathcal{U}$ and $(X \setminus A)\notin \mathcal{U}$. 
+
+If $A\notin \mathcal{U}$, then by \Cref{lem:extend_by_A}, $\mathcal{U}[A]$ is a filter such that $\mathcal{U} \subsetneq \mathcal{U}[A] \in P$. This is a contradiction, since $\mathcal{U}$ is maximal in $P$. If $(X \setminus A)\notin \mathcal{U}$, then the argument works similarly. 
+
+
+\end{proof}
+\begin{definition}[Hypercube and combinatorial lines]
+For \(t,n\in\N^{+}\), the \emph{\(n\)-dimensional \(t\)-cube} is
+\[
+[t]^{[n]}:=\{(x_1,\ldots,x_n):x_i\in[t]\text{ for every }i\in[n]\}.
+\]
+A subset $L$ of $[t]^{[n]}$ is a \textit{combinatorial line} if there
+exists a nonempty set $I \subseteq [n]$ and integers $a_i$ for each $i \in I$ such that
+$$
+L = \{(x_1, . . . , x_n) \in [t]^{[n]} : x_i = a_i \text{ for } i \in I \text{ and } x_i = x_j \text{ for } i, j \in I \}
+$$
+The coordinates in \(I\) are called \emph{active}; the remaining
+coordinates are \emph{fixed}.
+\end{definition}
+
+We assume the following theorems from literature. Note that the first theorem is already formalized and proven in Mathlib.
+
+\begin{enumerate}
+%Overleaf-> References -> 0.Hales Jewett
+\item \emph{Hales--Jewett theorem.}
+For every \(r,t\in\N^{+}\), there exists \(N\in\N^{+}\) such
+that every coloring
+$ c: [t]^{[N]}\longrightarrow[r]$ contains a monochromatic combinatorial line. 
+
+\item \emph{Homothetic-copy theorem.}
+Let \(M\) be a commutative monoid, let \(S\subseteq M\) be finite,
+and let \(r\in\N^{+}\).
+For every coloring \(c:M\to[r]\), there exist \(a\in M\) and
+\(d\in\N_{>0}\) such that \(a+dS\) is monochromatic.
+\item (van der Waerden theorem, infinite domain) For every \(r,m\in\N^{+}\), every coloring
+$ c:\N\longrightarrow[r] $
+contains a monochromatic \(m\)-term AP.
+
+\item (van der Waerden theorem, finite domain) For every \(r,m\in\N^{+}\), there exists \(N\in\N^{+}\) such
+that every coloring $c:[N]\longrightarrow[r] $ contains a monochromatic \(m\)-term AP.
+% Theorem 1.2.8
+% https://www.sfu.ca/~vjungic/v.pdf
+
+\end{enumerate}
+
+\begin{theorem}
+We have the following implications. 
+
+(1) $\to$ (2)
+
+(2) $\to$ (3)
+
+(3) $\leftrightarrow$ (4)
+
+\end{theorem}
+
+\begin{proof}
+(1) $\to$ (2):  (already in mathlib)
+
+Without loss of generality, $S$ is nonempty. Let \(S=\{s_1,\ldots,s_t\}\). By Hales-Jewett theorem, there is some $N$ such that any coloring $[t]^{[N]} \to [r] $ has a monochromatic combinatorial line. Define a coloring
+\[
+\widetilde c:[t]^{[N]}\longrightarrow[r],
+\qquad
+\widetilde c(x_1,\ldots,x_N)
+=
+c\left(\sum_{i=1}^{N}s_{x_i}\right).
+\]
+By the Hales--Jewett theorem, this coloring has a monochromatic
+combinatorial line \(L\).
+Let \(I\subseteq[N]\) be its nonempty set of active coordinates,
+and let \(u_i\in[t]\) be the fixed value at coordinate \(i\notin I\).
+
+Set
+\[
+a:=\sum_{i\in[N]\setminus I}s_{u_i},
+\qquad
+d:=|I|>0.
+\]
+For each \(j\in[t]\), the point of \(L\) whose active coordinates
+all equal \(j\) is mapped by summation to
+\[
+\sum_{i\notin I}s_{u_i}+\sum_{i\in I}s_j
+=
+a+ds_j.
+\]
+Since \(L\) is monochromatic under \(\widetilde c\), all elements of
+\[
+a+dS=\{a+ds_j:j\in[t]\}
+\]
+have the same color under \(c\).
+
+This argument is already formalized in $\texttt{Combinatorics.exists\_mono\_homothetic\_copy}$
+
+(2) $\to$ (3): We take $\N$ in the place of $M$; additionally we take $S:=[m]_0$ to obtain a monochromatic $m$-term AP.
+
+(3) $\to$ (4): Let $\mathcal{F} := \mathcal{F}_{\mathrm{cof}}\ev{\N}$ be the cofinite filter on the set $\mathbb{N}$. 
+By \Cref{lem:ultrafilter} there is a ultrafilter $\mathcal{U}$ on $\N$ containing $\mathcal{F}$. Let $r,m\in\N^{+}$ be fixed. Suppose for a contradiction for each $n \in \N$, there exists $c_n: [n] \rightarrow [r]$ with no monochromatic $m$-term AP. 
+
+For each $k\in \N$ and $t\in [r]$, let $A\ev{k,t}:= \{ n \in \N  : c_n\ev{ k } = t  \} $. 
+
+Fix some $k$. 
+%Note that $\{A\ev{k,t} : t\in [r]\}$ is a partition of $\N$ into $r$ parts. 
+We claim that there is a unique $t$ such that $A\ev{k,t} \in \mathcal{U}$. 
+
+Suppose for a contradiction, one of following holds. 
+\begin{enumerate}
+\item There is no $t$ such that $A\ev{k,t} \in \mathcal{U}$. Then, as $\mathcal{U}$ is an ultrafilter, we know that for all $t=1,\ldots,r$, we have $A\ev{k,t}^{c} := \N \setminus A\ev{k,t} \in \mathcal{U}$.
+
+Then, as $\mathcal{U}$ is a filter (F2)
+$$
+\bigcap_{t=1}^{r} (A\ev{k,t})^c = \left[ \bigcup_{t=1}^{r} A\ev{k,t} \right]^{c} = \N^c = \emptyset \in\mathcal{U}
+$$
+which is a contradiction as $\mathcal{U}$ is a filter (F1).
+
+\item There are some $t_1 \neq t_2$ such that $A\ev{k,t_1}, A\ev{k,t_2}\in \mathcal{U}$. Then, as $\mathcal{U}$ is a filter (F2), we obtain $A\ev{k,t_1} \cap A\ev{k,t_2} = \emptyset \in \mathcal{U}$. This contradicts (F1).
+\end{enumerate}
+Therefore, there is a unique $t$ such that $A\ev{k,t} \in \mathcal{U}$. Let $D : \N \rightarrow [r]$ given by $k \mapsto t$ such that $t$ is the unique coloring with $A\ev{k,t} \in \mathcal{U}$. In particular, by the definition of $D$, for all $k \in \N$, 
+\begin{equation}
+\label{eq:def_D}
+\{ n \in \N : c_n\ev{k} = D(k)  \} = A\ev{k,D(k)} \in \mathcal{U}
+\end{equation}
+
+By assumption $D$ has a monochromatic $m$-term AP. There exists $a_0,d \in \N$ with $d> 0$ and $t \in [r]$ such that for all $i=0,\ldots,m-1$,
+$$
+D(a_0+id) = t
+$$
+For each $i=0,\ldots,m-1$, define $S_i := \{ n \in \N : c_n\ev{ a_0 + id } = t \}$. 
+
+By substituting $k = a_0 + id$ in \Cref{eq:def_D}, we obtain:
+$$
+S_i = \{ n \in \N : c_n\ev{ a_0 + id } = t \} = \{ n \in \N : c_n\ev{ a_0 + id } = D( a_0 + id)\} \in \mathcal{U} 
+$$
+for each $i=0,\ldots,m-1$. 
+
+Next, we define $T:= \{ n \in \N : a_0 + (m-1)d < n \} $. By the definition of $\mathcal{F}$, we have $T\in \mathcal{F} = \mathcal{F}_{\mathrm{cof}} \subseteq \mathcal{U}$. 
+
+As $\mathcal{U}$ is a filter, by (F2),
+$$
+T \cap \bigcap_{i=0}^{m-1} S_i \in \mathcal{U}
+$$
+Since $\mathcal U$ is a filter, by (F1) this set is non-empty. 
+Let $n\in T \cap \bigcap_{i=0}^{m-1} S_i$ be fixed. Then, 
+$$
+c_n\ev{ a_0+id } = t
+$$
+for all $i=0,\ldots,m-1$ and $a_0 + (m-1) d < n$. In particular, $c_n: [n] \to [r]$ has a monochromatic $m$-term AP, which contradicts the definition of $c_n$.
+
+\end{proof}
+
+
+\begin{definition}[Van der Waerden number]
+\label{def:vanDerWaerdenNumber}
+Let $r,m\in\N_{>0}$. The \textit{van der Waerden number}
+$W_r(m)$ is the least positive integer $N$ such that every coloring $ c:[N]\longrightarrow [r]$ contains a monochromatic $m$-term AP. This is well-defined by van der Waerden theorem.
+\end{definition}
+
+\begin{definition}[Mixed van der Waerden number]
+\label{def:mixedVanDerWaerdenNumber}
+Let $k,\ell\in\N_{>0}$. The \textit{mixed van der Waerden number}
+${v}(k,\ell)$ is the least positive integer $n$ such that every
+red-blue coloring of $[n]_0 := \{ 0, 1, \ldots, n-1 \} $ contains either a red $k$-term AP or a blue $\ell$-term AP.
+
+In particular,
+\[
+{v}(m,m)=W_2(m).
+\]
+\end{definition}
+
+\begin{lemma}
+
+$$
+{v}(k,\ell) \leq  W_2\ev{ \max \{ k,\ell\}}  
+$$
+\end{lemma}
+\begin{proof}
+% Let $n$ be given. 
+
+Let $k,\ell$ be given. Let $N := W_2\ev{ \max \{ k,\ell\}}$, which is finite by the van der Waerden Theorem. We claim that 
+$$
+v\ev{k,\ell} \leq N
+$$
+We claim that any red-blue-coloring of $[N]$ contains either a red $k$-term AP or a blue $\ell$-term AP. Let $c:[N] \to \{ R,B \}$ be a red-blue coloring. Without loss of generality, let $\max \{ k, \ell \} = k$. By the definition of $N$ there exists a monochromatic $k$ term AP. If this AP is red then the claim is satisfied.
+If the AP is blue then we can obtain $\ell$-term blue AP by dropping the last $k - \ell$ terms. 
+
+\end{proof}
+
+\begin{conjecture}[Concavity of mixed van der Waerden numbers]
+\label{conj:vanderWaerdenConcavity}
+For all $k,\ell\in\N$ satisfying $k\geq\ell\geq2$,
+\[
+w(k,\ell)\geq w(k+1,\ell-1).
+\]
+\end{conjecture}
+
+\begin{thebibliography}{9}
+
+\bibitem{HalesJewett1963}
+A.~W. Hales and R.~I. Jewett,
+\emph{Regularity and positional games},
+Transactions of the American Mathematical Society
+\textbf{106} (1963), 222--229.
+\href{https://doi.org/10.1090/S0002-9947-1963-0143712-1}
+{doi:10.1090/S0002-9947-1963-0143712-1}.
+
+\bibitem{Polymath2012}
+D.~H.~J. Polymath,
+\emph{A new proof of the density Hales--Jewett theorem},
+Annals of Mathematics
+\textbf{175} (2012), 1283--1327.
+\href{https://doi.org/10.4007/annals.2012.175.3.6}
+{doi:10.4007/annals.2012.175.3.6}.
+
+\bibitem{Beiglbock2008}
+M. Beiglböck,
+\emph{A variant of the Hales--Jewett theorem},
+Bulletin of the London Mathematical Society
+\textbf{40} (2008), 210--216.
+\href{https://doi.org/10.1112/blms/bdn027}
+{doi:10.1112/blms/bdn027}.
+
+\bibitem{Karagiannis2013}
+N. Karagiannis,
+\emph{A combinatorial proof of an infinite version of the
+Hales--Jewett theorem},
+Journal of Combinatorics
+\textbf{4} (2013), 273--291.
+\href{https://arxiv.org/abs/1402.4112}{arXiv:1402.4112}.
+
+\end{thebibliography}
+
+\end{document}

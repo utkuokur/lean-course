@@ -3,3 +3,6 @@ _build/
 /lean_packages/*
 !/lean_packages/manifest.json
 /.lake/
+
+FormalisingMathematics2026/Extra_AxiomOfChoice.lean
+/FormalisingMathematics2026/Lecture11dependentTypes/

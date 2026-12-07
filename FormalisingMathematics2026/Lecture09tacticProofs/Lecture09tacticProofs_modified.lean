@@ -63,10 +63,14 @@ has been registered as an instance so that Lean can apply it automatically.
 
 example (x : ℕ) (y : ℤ) :
 @Int.cast ℝ _ ( (@Nat.cast ℤ _ x) - y )
-= (@Int.cast ℝ _ x) - (@Int.cast ℝ _ y) :=
+=
+(@Int.cast ℝ _ x) - (@Int.cast ℝ _ y) :=
   Int.cast_sub (↑x) y
 
-example (x : ℕ) (y : ℤ) : (x - y : ℤ) = (x - y : ℝ) := by
+example (x : ℕ) (y : ℤ) :
+(x - y : ℤ)
+=
+(x - y : ℝ) := by
   push_cast
   rfl
 
@@ -98,16 +102,22 @@ example (x y : ℚ) (h1 : 0 < x + y) (h2 : 0 < x - y) : 0 < x := by
 -/
 
 example (x y : ℝ) : |Real.sin (x + y)| ≤ |Real.sin x| + |Real.sin y| := by
-  grw [Real.sin_add, abs_add_le, abs_mul, abs_mul,
+  grw [Real.sin_add]
+  grw [abs_add_le]
+  grw [abs_mul, abs_mul,
     Real.abs_cos_le_one, Real.abs_cos_le_one, mul_one, one_mul]
+
+#check inf_le_right
 
 example {R : Type*} [CommRing R] (I J : Ideal R) (h : I ⊔ J = ⊤) :
     I * J = I ⊓ J := by
-  refine le_antisymm Ideal.mul_le_inf ?_
-  rw [← Ideal.mul_top (I ⊓ J), ← h, Ideal.mul_sup]
-  apply sup_le
-  · grw [inf_le_right, mul_comm]
-  · grw [inf_le_left]
+  apply le_antisymm
+  · apply Ideal.mul_le_inf
+  · rw [← Ideal.mul_top (I ⊓ J), ← h, Ideal.mul_sup]
+    apply sup_le
+    · grw [inf_le_right]
+      grw [ mul_comm]
+    · grw [inf_le_left]
 
 /-
 * `push Not` pushes negations inward.
@@ -180,8 +190,55 @@ but you can give a more traditional proof by using `Metric.tendsto_atTop`.
 
 open Filter
 
+-- #check inv_lt_of_inv
+
 example : Tendsto (fun n : ℕ ↦ 1 / (n + 1 : ℝ)) atTop (nhds 0) := by
-  sorry
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  simp only [ge_iff_le, one_div, dist_zero_right, norm_inv, Real.norm_eq_abs]
+  obtain ⟨ N, nH ⟩  := exists_nat_ge (ε⁻¹)
+  use N
+  intro n hn
+  apply inv_lt_of_inv_lt₀
+  assumption
+  grw [nH]
+  have h₃ : (n: ℝ) + 1 > 0 := by positivity
+  have h₂ : ( |(n: ℝ) + 1| = ((n: ℝ) + 1) ) := abs_of_pos h₃
+  rw [h₂]
+  norm_cast
+  linarith
+
+-- example : Tendsto (fun n : ℕ ↦ 1 / (n + 1 : ℝ)) atTop (nhds 0) := by
+--   rw [Metric.tendsto_atTop]
+--   intro ε hε
+--   -- use
+--   simp only [ge_iff_le, one_div, dist_zero_right, norm_inv, Real.norm_eq_abs]
+--   have ep_inv : ℝ := ε⁻¹
+--   by_contra! h
+--   -- specialize h
+--   sorry
+-- #check dist_ne_zero
+#check Int.pairwise_one_le_dist
+
+
+example {b : ℝ} {hb : b ≥ 0} { h : ∀ ε > 0, b < ε } : b = 0 := by
+  apply le_antisymm
+  exact forall_gt_iff_le.mp h
+  assumption
 
 example : ¬ ∃ a, Tendsto (fun n : ℕ ↦ (-1) ^ n) atTop (nhds a) := by
+  --
+  by_contra h
+  obtain ⟨ a, ha ⟩ := h
+  rw [Metric.tendsto_atTop] at ha
+  specialize ha (1/2)
+  simp only [one_div, gt_iff_lt, inv_pos, Nat.ofNat_pos,
+    ge_iff_le, Int.reduceNeg, forall_const] at ha
+  obtain ⟨N, hN ⟩ := ha
+  have h' : ∀ n ≥ N, (-1) ^ n = a := by
+    intro n hn
+    have := @Int.pairwise_one_le_dist ((-1) ^ n) a
+    grind
+
+
   sorry
