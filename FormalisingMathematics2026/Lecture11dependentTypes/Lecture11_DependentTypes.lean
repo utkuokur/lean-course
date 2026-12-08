@@ -760,9 +760,10 @@ Consider the following statement
 
 /-
 Exercise:
-Write explicit proof terms (functions) to the following statements. Do not use library theorems.
+Write explicit proof terms (functions) to the following statements.
+Do not use library theorems.
 -/
-example (A B : Prop) : A → B → A := fun a _ ↦ a
+example (A B : Bool) : A → B → A := fun a _ ↦ a
 example (A : Prop) (p : ℕ → Prop) : A → (∀ n : ℕ, A → p n) → (∀ n : ℕ, p n) := fun a h n ↦ h n a
 example (A B C : Prop) : (A → B → C) → (A → B) → (A → C) := fun abc ab a ↦ abc a (ab a)
 
@@ -860,16 +861,41 @@ There are basic operations on both `Prop` & `Bool` with different syntax.
 -- However, this coercion is not visible as an arrow in the goal state, because
 -- the arrow `↑` is shown only for coercions that are named functions and marked
 -- with the attribute `@[coe]`, for example `Nat.cast : ℕ → ℤ`.
-#check Nat.cast
-#check ite
+-- #check Nat.cast
+-- #check ite
 
 def ite_Bool : ℕ → ℕ → ℕ := by
   have this := @ite ℕ true
   simp only at this
   exact @this instDecidableTrue
 
-#check ite_Bool
+-- #check ite_Bool
 
 -- If true then 2, else 1
 -- Evaluates to 2
-#eval ite_Bool 2 1
+-- #eval ite_Bool 2 1
+
+theorem theorem_1 (A B : Bool) : A → B → A := fun a _ ↦ a
+-- #check @theorem_1
+
+-- def b₁ : Bool := decide (∀ n : ℕ, n + 0 = n)
+
+open Classical in
+noncomputable
+def b₂ : Bool := decide (∀ n : ℕ, n + 0 = n)
+
+theorem b₂_true : b₂ = true := by
+  rw [b₂]
+  have statement : (∀ n : ℕ, n + 0 = n) = True := by
+    apply eq_true
+    simp only [add_zero]
+    simp only [implies_true]
+  simp only [statement]
+  exact decide_true instDecidableTrue
+
+open Classical in
+noncomputable
+def goldbach_boolian : Bool :=
+  decide (∀ n, 2 < n → Even n → ∃ p q, p.Prime ∧ q.Prime ∧ p + q = n)
+
+theorem goldbach_true : goldbach_boolian = true := sorry
