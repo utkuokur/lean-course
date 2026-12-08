@@ -1,8 +1,6 @@
 # Comparator: does the proof prove the right theorem?
 
-You give Comparator two Lean files: `Challenge.lean` with the statements (proved by `sorry`) and `Solution.lean` with the same statements and real proofs. It answers `Your solution is okay!` only if the solution proves exactly these statements and uses no `sorry`, no extra axiom and no `native_decide`. It is part of Lean (the command `lake comparator`), so nothing to download except one small program.
-
-The official upstream repository is [leanprover/comparator](https://github.com/leanprover/comparator). Comparator was merged into Lean core in v4.35.0 as `lake comparator`; the standalone repository is now archived.
+You give Comparator two Lean files: `Challenge.lean` with the statements (proved by `sorry`) and `Solution.lean` with the same statements and real proofs. It answers `Your solution is okay!` only if the solution proves exactly these statements and uses no `sorry`, no extra axiom and no `native_decide`. It is part of Lean (the command `lake comparator`), so nothing to download except one small program. The official upstream repository is [leanprover/comparator](https://github.com/leanprover/comparator). Comparator was merged into Lean core in v4.35.0 as `lake comparator`.
 
 ## 1. Setup
 
