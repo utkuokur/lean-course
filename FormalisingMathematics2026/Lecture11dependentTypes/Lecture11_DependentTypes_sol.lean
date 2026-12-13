@@ -149,20 +149,33 @@ def algorithm_1 :
 -- #eval algorithm_1 5 "hello"
 
 example (A B : Prop) : A → B → A := by
-  intro x y
-  exact algorithm_1 x y
+  intro a b
+  exact algorithm_1 a b
+
+def algorithm'_2 :
+    α → (∀ n : ℕ, α → p n) → (∀ n : ℕ, p n) := by
+    intro a
+    intro h
+    intro n
+    apply h
+    exact a
+
 
 def algorithm_2 :
     α → (∀ n : ℕ, α → p n) → (∀ n : ℕ, p n) :=
   fun a h n ↦ h n a
--- #eval algorithm_2 (p := fun _ ↦ ℕ) 10 (fun n a ↦ n + a) 5
 
 example (A : Prop) (p : ℕ → Prop) :
     A → (∀ n : ℕ, A → p n) → (∀ n : ℕ, p n) := algorithm_2
 
+
+
+
 def algorithm_3 :
     (α → β → γ) → (α → β) → (α → γ) :=
   fun abc ab a ↦ abc a (ab a)
+
+
 -- #eval algorithm_3 (fun x y ↦ x + y) (fun x ↦ 2 * x) 3
 
 example (A B C : Prop) : (A → B → C) → (A → B) → (A → C) := algorithm_3

@@ -1,17 +1,10 @@
-import Mathlib.Order.Lattice.Nat
 import Mathlib.Combinatorics.HalesJewett
-import Mathlib.Order.Filter.Cofinite
 import Mathlib.Order.Filter.Ultrafilter.Defs
-import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Tactic
 
-/-! Copyright etc -/
+/-! copyright etc -/
 
 open Set Finset Filter Ultrafilter
-
-set_option linter.style.whitespace false
-set_option linter.style.cdot false
-
 
 /-
 Given a number `r` of colors, `coloring` is a function
@@ -26,10 +19,6 @@ with initial term `a₀` and common difference `d` and `m` terms is
 -/
 def AP (a₀ d m : ℕ) (_ : d > 0) :
 (range m) → ℕ := fun i => a₀ + d * i
-
--- variable {m : ℕ}
--- #check (range m)
-
 
 /-
 Given a finite set `S` of natural numbers, a number `r` and an `r`-coloring `c`,
@@ -113,14 +102,12 @@ theorem van_der_Waerden_finite_dom {m : ℕ} (r : ℕ) (hm : m > 0) :
   let N_cof : Filter ℕ  := @cofinite ℕ
   have⟨ 𝒰, hU ⟩  := exists_le N_cof
   by_contra! h_contra
-
   /- C is a sequence of colorings. -/
   let C : ℕ → coloring r := by
     intro n
     let c_n := (h_contra n).choose
     have c_prop := (h_contra n).choose_spec
     exact c_n
-
   /- For all n, C n has no monochromatic AP. -/
   have hC : ∀ n,
     ∀ (t a₀ d : ℕ) (hd : d > 0),
@@ -129,7 +116,6 @@ theorem van_der_Waerden_finite_dom {m : ℕ} (r : ℕ) (hm : m > 0) :
     n ≤ a₀ + (m - 1) * d := by
     intro n
     exact (h_contra n).choose_spec
-
   let A : ℕ -> (Fin r) -> Set ℕ := fun k t => {n | C n k = t}
   have hA : ∀ k, ∃! t, A k t ∈ 𝒰 := by
     intro k
@@ -172,37 +158,32 @@ theorem van_der_Waerden_finite_dom {m : ℕ} (r : ℕ) (hm : m > 0) :
     dsimp [A] at hD₁
     grind
   have hSS := Filter.iInter_mem.mpr hS
-  let T : (Set ℕ) := (Finset.range (a₀ + (m-1) * d))ᶜ
-
+  let T : (Set ℕ) := (Finset.range (a₀ + (m-1) * d + 1))ᶜ
   have hT : T ∈ N_cof := by
     dsimp [N_cof, T]
     simp only [coe_range, compl_Iio, mem_cofinite, compl_Ici, finite_Iio]
-
   have hTT : T ∈ 𝒰:= Ultrafilter.mem_coe.mp (hU hT)
-
   have hST : (T ∩ (⋂ i, S i)) ∈ 𝒰 := by
     apply 𝒰.inter_sets hTT hSS
-  -- have := 𝒰.neBot'
   have h_nonemp : (T ∩ (⋂ i, S i)) ≠ ∅ := by
     by_contra
     rw [this] at hST
     exact Ultrafilter.empty_notMem hST
   obtain ⟨ n, hn ⟩  := nonempty_iff_ne_empty.mpr h_nonemp
-  -- have c_n := C n
   have fact₁ : (a₀ + (m-1) * d) < n := by
     have hn₁ := hn.1
-    -- rw [T] at hn₁
-
-
-    sorry
-  have fact₂ : (∀ i < m, (C n (a₀ + d * i)) = t) := sorry
+    simp only [T, Finset.coe_range, Set.mem_compl_iff, Set.mem_Iio, not_lt] at hn₁
+    omega
+  have fact₂ : (∀ i < m, (C n (a₀ + d * i)) = t) := by
+    intro i hi
+    have h₂ := Set.mem_iInter.mp hn.2 ⟨i, hi⟩
+    rw [mul_comm]
+    exact h₂
   specialize hC n t a₀ d hd
   simp only [and_imp, htr, Set.mem_range, AP, Subtype.exists, Finset.mem_range, exists_prop,
     forall_exists_index, forall_apply_eq_imp_iff₂, forall_const] at hC
-
   specialize hC fact₂
   linarith
-
 
 /-
 the van der Waerden of k and l, `vdW(k,l)` is the smallest `n` so that:
@@ -215,9 +196,8 @@ noncomputable def vdW (r m : ℕ) (_ : r > 0) (hm : m > 0) : ℕ :=
         has_mono_AP hm c N
         }
 
-example { a : ℕ } { A : Set ℕ} {ha: A.Nonempty}: sInf A = a -> a ∈ A :=
+example {a : ℕ} {A : Set ℕ} {ha : A.Nonempty} : sInf A = a -> a ∈ A :=
   fun a_1 ↦ mem_of_eq_of_mem (id (Eq.symm a_1)) (Nat.sInf_mem ha)
-
 
 theorem van_der_Waerden_finite_dom_pos {m : ℕ} (r : ℕ) (hr : r > 0) (hm : m > 0) :
     ∃ N : ℕ, 0 < N ∧ ∀ c : coloring r, has_mono_AP hm c N := by
@@ -253,40 +233,85 @@ noncomputable def vdW_mixed (k l : ℕ) (hk : k > 0) (hl : l > 0) : ℕ :=
         has_mono_AP_of_color hl c N 1
         }
 
+
+/-- `vdW 2 (max k l)` lies in the set whose minimum defines `vdW_mixed k l`. -/
+lemma vdW_mem_mixed_set (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0) :
+    vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk) ∈
+      { N : ℕ | N > 0 ∧ ∀ c : coloring 2,
+        has_mono_AP_of_color hk c N 0 ∨ has_mono_AP_of_color hl c N 1 } := by
+  let V := vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk)
+  have hV : ∀ c : coloring 2, has_mono_AP hm c V := by
+    obtain ⟨N, hN0, hN⟩ := van_der_Waerden_finite_dom_pos 2 zero_lt_two hm
+    have hne : {N : ℕ | N > 0 ∧ ∀ c : coloring 2, has_mono_AP hm c N}.Nonempty :=
+      ⟨N, hN0, hN⟩
+    exact (Nat.sInf_mem hne).2
+  simp only [gt_iff_lt, mem_ofPred_eq]
+  refine ⟨vdW_pos 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk), fun c => ?_⟩
+  obtain ⟨t, a₀, d, hd, ⟨htr, hmono⟩, hlt⟩ := hV c
+  have shorten : ∀ (p : ℕ) (hp : p > 0), p ≤ max k l → has_mono_AP_of_color hp c V t := by
+    intro p hp hpk
+    refine ⟨a₀, d, hd, ⟨htr, ?_⟩, ?_⟩
+    · rintro x ⟨⟨j, hj⟩, rfl⟩
+      apply hmono
+      rw [Finset.mem_range] at hj
+      exact ⟨⟨j, Finset.mem_range.mpr (by omega)⟩, rfl⟩
+    · have : (p - 1) * d ≤ (max k l - 1) * d := Nat.mul_le_mul_right d (by omega)
+      omega
+  interval_cases t
+  · exact Or.inl (shorten k hk (le_max_left k l))
+  · exact Or.inr (shorten l hl (le_max_right k l))
+
 /-
-v(k, ℓ) ≤ W2(max{k, ℓ})
+`0 < v(k, ℓ) ≤ W₂(max{k, ℓ})`
+The mixed van der Waerden number is bounded above and below.
 -/
-lemma vdW_mixed_finite (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0) :
-  vdW_mixed k l hk hl ≤ (vdW 2 (max k l)) Nat.zero_lt_two (lt_sup_of_lt_left hk)  := by
-  let N := vdW_mixed k l hk hl
-  obtain ⟨ M, hM ⟩ := van_der_Waerden_finite_dom 2 hm
+theorem vdW_bounds (k ℓ : ℕ) (hk : 0 < k) (hℓ : 0 < ℓ) :
+    0 < vdW_mixed k ℓ hk hℓ ∧
+      vdW_mixed k ℓ hk hℓ ≤ vdW 2 (max k ℓ) zero_lt_two (lt_sup_of_lt_left hk) := by
+  have hW := vdW_mem_mixed_set k ℓ hk hℓ (lt_sup_of_lt_left hk)
+  constructor
+  · change 1 ≤ vdW_mixed k ℓ hk hℓ
+    apply le_csInf
+    · exact ⟨_, hW⟩
+    · intro N hN
+      exact hN.1
+  · exact Nat.sInf_le hW
+
+/-
+`v(k, ℓ) ≤ W₂(max{k, ℓ})`
+The mixed van der Waerden number is bounded above.
+-/
+theorem vdW_upper_bound (k l : ℕ) (hk : k > 0) (hl : l > 0) :
+    vdW_mixed k l hk hl ≤
+    vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk) := by
+  have hm : max k l > 0 := lt_sup_of_lt_left hk
+  let V := vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk)
+  have hV : ∀ c : coloring 2, has_mono_AP hm c V := by
+    obtain ⟨N, hN0, hN⟩ := van_der_Waerden_finite_dom_pos 2 zero_lt_two hm
+    have hne : {N : ℕ | N > 0 ∧ ∀ c : coloring 2, has_mono_AP hm c N}.Nonempty :=
+      ⟨N, hN0, hN⟩
+    exact (Nat.sInf_mem hne).2
   apply Nat.sInf_le
   simp only [gt_iff_lt, mem_ofPred_eq]
+  refine ⟨vdW_pos 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk), fun c => ?_⟩
+  obtain ⟨t, a₀, d, hd, ⟨htr, hmono⟩, hlt⟩ := hV c
+  have shorten : ∀ (p : ℕ) (hp : p > 0), p ≤ max k l → has_mono_AP_of_color hp c V t := by
+    intro p hp hpk
+    refine ⟨a₀, d, hd, ⟨htr, ?_⟩, ?_⟩
+    · rintro x ⟨⟨j, hj⟩, rfl⟩
+      apply hmono
+      rw [Finset.mem_range] at hj
+      exact ⟨⟨j, Finset.mem_range.mpr (by omega)⟩, rfl⟩
+    · have : (p - 1) * d ≤ (max k l - 1) * d := Nat.mul_le_mul_right d (by omega)
+      omega
+  interval_cases t
+  · exact Or.inl (shorten k hk (le_max_left k l))
+  · exact Or.inr (shorten l hl (le_max_right k l))
 
-  constructor
-  · exact vdW_pos 2 (max k l) Nat.zero_lt_two (lt_sup_of_lt_left hk)
-  · intro c
-    -- have hAP := hN.2 c
-    specialize hM c
-    obtain ⟨t, a₀, d, hd, g⟩ := hM
-    have := g.1.1
-    -- grind
-
-    by_cases h : t = 0
-    ·
-      -- grind
-      apply Or.inl
-      subst h
-      use a₀, d, hd
-      -- simp
-
-
-      sorry
-
-
-    · sorry
-
-theorem Pxxx (k l : ℕ ) (hk : k > 0)
-(hn : k ≥ l) (hm : l ≥ 2):
- vdW_mixed k l hk (by omega) ≥ vdW_mixed (k + 1) (l - 1) (by omega) (by omega) := by
+/-
+Concavity conjecture for mixed van der Waerden numbers:
+`v(k, ℓ) ≥ v(k + 1, ℓ - 1)` for each `k ≥ ℓ ≥ 2`.
+-/
+theorem P115 (k ℓ : ℕ) (hn : k ≥ ℓ) (hℓ : ℓ ≥ 2) :
+    vdW_mixed k ℓ (by omega) (by omega) ≥ vdW_mixed (k + 1) (ℓ - 1) (by omega) (by omega) := by
   sorry

@@ -428,15 +428,15 @@ def iteratePow (n : ℕ) : Type :=
   | 0 => ℕ
   | k+1 => (iteratePow k) → Prop
 
--- #check iteratePow 0
+#check iteratePow 0
 -- #reduce iteratePow 0
--- #full_reduce iteratePow 0
+#full_reduce iteratePow 0
 
--- #check iteratePow 1
--- #full_reduce iteratePow 1
+#check iteratePow 1
+#full_reduce iteratePow 1
 
--- #check iteratePow 2
--- #full_reduce iteratePow 2
+#check iteratePow 2
+#full_reduce iteratePow 2
 
 -- Now we can build some examples of such types.
 def ip0 : iteratePow 0 := (42 : ℕ)
@@ -467,7 +467,7 @@ def TypeSum := Σ n : ℕ, iteratePow n
 -- In order to build an object of the sum-type,
 -- we must first provide `n`, and
 -- an element of the appropriate `iteratePow n`
-def ts0 : TypeSum := ⟨0, ip0⟩
+def ts0 : TypeSum := ⟨ 0 , ip0 ⟩
 def ts1 : TypeSum := ⟨1, ip1⟩
 def ts2 : TypeSum := ⟨2, ip2⟩
 
@@ -475,6 +475,10 @@ def ts2 : TypeSum := ⟨2, ip2⟩
 -- We could also write it with
 -- a syntax for Cartesian product.
 def TypeSum' := (n : ℕ) × iteratePow n
+
+def ts0' : TypeSum' := ⟨ 0 , ip0 ⟩
+def ts1' : TypeSum' := ⟨1, ip1⟩
+def ts2' : TypeSum' := ⟨2, ip2⟩
 
 -- Alternatively, we can build it using a `structure`
 structure TypeSum2 where
@@ -485,8 +489,12 @@ def ts2_0 : TypeSum2 := ⟨0, ip0⟩
 def ts2_1 : TypeSum2 := ⟨1, ip1⟩
 def ts2_2 : TypeSum2 := ⟨2, ip2⟩
 -- Note: `TypeSum` and `TypeSum2` are not identical
+
 -- Lean won't accept `ts2_0`
 -- when expecting an object of type `TypeSum`
+
+-- def a : TypeSum := ts2_0
+
 -- but they work the same way (are isomorphic).
 
 /-
@@ -508,9 +516,9 @@ def TypeProd'' := ∀ (n : ℕ), iteratePow n
 -- If we want to build an object, we define a function
 def typeProd : TypeProd := fun n ↦
   match n with
-  | 0 => ip0
-  | 1 => ip1
-  | 2 => ip2
+  | 0 => ip0 -- output 42
+  | 1 => ip1 -- output
+  | 2 => ip2 --
   | k+1 => (fun (_ : iteratePow k) ↦ True)
 
 -- # A vector
@@ -526,7 +534,7 @@ Let's try to insert a natural number to the inductive definition of `ListNat`,
 similarly as we could parametrize by a type `α` for a `List`.
 -/
 
--- inductive VecIntW (l : Nat) : Type
+-- inductive VecIntW (l : ℕ) : Type
 -- | empty : VecIntW 0      -- Lean doesn't like `VecIntW 0` here
 -- | cons (a : ℤ) (v : VecIntW l) : VecIntW (l+1)
 
@@ -537,9 +545,9 @@ inductive VecInt : Nat → Type
 | cons {l : ℕ} (a : ℤ) (v : VecInt l) : VecInt (l+1)
 
 -- Now, we can build a few vectors of size 0, 1, 2.
-def vec0 : VecInt 0 := .empty
-def vec1 : VecInt 1 := .cons 5 vec0
-def vec2 : VecInt 2 := .cons 7 vec1
+def vec0 : VecInt 0 := VecInt.empty
+def vec1 : VecInt 1 := VecInt.cons 5 vec0  -- [5]
+def vec2 : VecInt 2 := .cons 7 vec1  -- [7,5]
 
 /-
 Note about braced arguments:
@@ -547,19 +555,21 @@ You could see that the first argument `{l : ℕ}` of `cons`
 is written in braces instead of parentheses.
 This is yet another syntax-sugar trick.
 In the background, the argument `l` is always passed.
-However, another argument of `cons` is `v : VecInt l`, which must match with `l`.
+However, another argument of `cons` is
+`v : VecInt l`, which must match with `l`.
 
 The arguments in braces are hidden.
 They must be there to provide all necessary context,
 but when we call `cons` Lean will automatically deduce `l`
 from the type of `v`, and doesn't
 expect user to specify it again.
-User still can decide to fill all arguments (including the hidden ones)
+User still can decide to fill all
+arguments (including the hidden ones)
 by writing `@VecInt.cons` instead of `VecInt.cons`
 -/
--- #check VecInt.cons 11 vec2
--- #check @VecInt.cons 2 11 vec2
--- #check VecInt.cons (l := 1+1) 11 vec2
+-- #check VecInt.cons 13 vec2
+-- #check @VecInt.cons 2 13 vec2
+-- #check VecInt.cons (l := 1+1) 13 vec2
 
 /-
 Despite the theoretical beauty of building vectors this way,
@@ -570,7 +580,7 @@ without caring about the length too much, and prove the length later.
 Let's define a vector as a `List` with the given size.
 This can be defined with the Subtype notation:
 -/
-def VecInt2 (n : ℕ) := { l : List Nat // l.length = n }
+def VecInt2 (n : ℕ) := { v : List Nat // v.length = n }
 
 /-
 To build a vector like that, we need to specify
@@ -579,7 +589,7 @@ To build a vector like that, we need to specify
   Since we haven't talked about proving yet, we just write `by grind`,
   which attempts to prove the statement using Lean's brute-force automation.
 -/
-def vec2_0 : VecInt2 0 := ⟨[], by grind⟩
+def vec2_0 : VecInt2 0 := ⟨[], List.length_nil⟩
 def vec2_1 : VecInt2 1 := ⟨[14], by grind⟩
 def vec2_2 : VecInt2 2 := ⟨[14, 3], by grind⟩
 
@@ -588,12 +598,12 @@ def vec2_2 : VecInt2 2 := ⟨[14, 3], by grind⟩
 
 -- We can extract both the value & the proof
 -- by accessing the `val` and `property` fields.
--- #check vec2_2.val
--- #check vec2_2.property
+#check vec2_2.val
+#check vec2_2.property
 
 -- As in any other structure, alternatively by index
--- #check vec2_2.1
--- #check vec2_2.2
+#check vec2_2.1
+#check vec2_2.2
 
 /-
 So a subtype is just a dependent pair again.
@@ -641,23 +651,38 @@ propositions in Lean:
   (propositional extensionality).
 * The type of all propositions is `Prop`, so `Prop` is a 2-element type.
 
+-- Prop = {True, False}
+
 Now, let us look at some examples of why types & propositions deserve common treatment.
 
 ## Function type is an implication
 
-Imagine two types `α`, `β`. Then the type `α → β` is the type of all the functions from `α` to `β`.
+Imagine two types `α`, `β`. Then the type `α → β` is the type of all the
+functions from `α` to `β`.
 If you want to construct such a function, you start with writing
 `def f := fun (a : α) ↦ ...`
-where inside the `...`, you need to provide an element of type `β`, and can use `a : α` for that.
+where inside the `...`, you need to provide an element of type `β`,
+and can use `a : α` for that.
 
-The same happens for proving an implication `α → β`. You get a certificate `a` that `α` is true, and
+The same happens for proving an implication `α → β`.
+You get a certificate `a` that `α` is true, and
 you need to produce a proof that `β` is true from `a : α`.
 
 Also notice that the function type `α → β` is an empty type if and only if
-`α` is non-empty, and `β` is empty, which corresponds to the boolean evaluation of implication.
+`α` is non-empty, and `β` is empty,
+which corresponds to the boolean evaluation of implication.
 -/
 example : ℕ → ℕ := fun (n : ℕ) ↦ n -- building a function
+def id_example : ℕ → ℕ := id
+#check id_example
+
 example (A : Prop) : A → A := fun (a : A) ↦ a -- proving that implication is reflexive
+
+theorem ref_example (A : Prop) : A → A := by
+  rw [imp_self]
+  exact True.intro
+
+#check ref_example
 
 -- function application is the "modus ponens" rule:
 -- if we know `A → B`, and `A`, we can deduce `B`
@@ -689,9 +714,11 @@ Ignore the `.{0,0}` for now, these are universe levels for higher generality.
 -- #check @And.right
 
 /-
-Similarly, logical OR, `a ∨ b`, is almost like the disjoint union of two types `α ⊕ β`.
-The main difference is that the disjoint union always carries with it the information
-if it comes from the left, or right type (even if they are both non-empty).
+Similarly, logical OR, `a ∨ b`, is almost like the disjoint union of
+two types `α ⊕ β`.
+The main difference is that the disjoint union always carries
+with it the information if it comes from the left,
+or right type (even if they are both non-empty).
 Logical OR hides this information due to proof irrelevance.
 -/
 -- #check Sum.{0,0}
@@ -707,8 +734,8 @@ Logical OR hides this information due to proof irrelevance.
 
 -- Elimination is a case-split with a given output type `γ` / `c`,
 -- and a way to reach the output type from both cases.
--- #check @Sum.elim.{0,0,1}
--- #check @Or.elim
+#check @Sum.elim.{0,0,1}
+#check @Or.elim
 
 /-
 ## Quantifiers
@@ -717,18 +744,22 @@ As already mentioned, Lean doesn't distinguish between `Π`, and `∀`.
 -/
 
 -- A claim that a certain proposition holds for every `n : ℕ`
--- #check ∀ n : ℕ, n + 5 = 5 + n
+#check ∀ n : ℕ, n + 5 = 5 + n
 
 -- A composed type that gives a `VecInt n` for every `n : ℕ`
--- #check ∀ n : ℕ, VecInt n
+#check ∀ n : ℕ, VecInt n
 
 /-
-Similarly like logical OR, the existential quantifier is almost
-like a type sum Σ / subtype.
+Similarly like logical OR,
+the existential quantifier is almost like a type sum Σ / subtype.
 -/
-
 def subtype_example : {n : ℕ // n % 3 = 1 ∧ n % 5 = 1} := ⟨16, by grind⟩
 lemma ex_example : ∃ n : ℕ, n % 3 = 1 ∧ n % 5 = 1 := ⟨16, by grind⟩
+
+-- lemma ex_example' : ∃ n : ℕ, n % 3 = 1 ∧ n % 5 = 1 := by
+--   use 16
+
+
 
 /-
 Again there is the crucial difference compared to a subtype.
@@ -739,11 +770,11 @@ but there is no way to extract it back from the existential proof.
 -/
 
 -- This is a 4-element type
--- #check Σ _x : Bool, {n : ℕ | n ≤ 1}
+#check Σ _x : Bool, {n : ℕ | n ≤ 1}
 -- This is a 2-element type
--- #check {_x : Bool // ∃ n : ℕ, n ≤ 1}
+#check {_x : Bool // ∃ n : ℕ, n ≤ 1}
 -- This is a single-element type, a true proposition:
--- #check ∃ (_x : Bool) (n : ℕ), n ≤ 1
+#check ∃ (_x : Bool) (n : ℕ), n ≤ 1
 
 /-
 ! Tip !
@@ -854,11 +885,68 @@ There are basic operations on both `Prop` & `Bool` with different syntax.
 -- #check true
 -- #check false
 
+-- Coercion from Bool to Prop is easy: b ↦ (b = true : Prop)
+-- #check boolToProp
+
+-- Coercion from Prop to Bool requires decidability of the statement in question:
+-- p ↦ (decide p : Bool)
+-- #check decPropToBool
+
+theorem theorem_1 (A B : Bool) : A → B → A := fun a _ ↦ a
+-- #check @theorem_1
+
+-- The following does not work.
+-- def b₁ : Bool := decide (∀ n : ℕ, n + 0 = n)
+
+open Classical in
+noncomputable
+def b₂ : Bool := decide (∀ n : ℕ, n + 0 = n)
+-- #print axioms b₂
+
+theorem b₂_true : b₂ = true := by
+  rw [b₂]
+  have statement : (∀ n : ℕ, n + 0 = n) = True := by
+    apply eq_true
+    simp only [add_zero]
+    simp only [implies_true]
+  simp only [statement]
+  exact decide_true instDecidableTrue
+-- #print axioms b₂_true
+
+-- We can avoid Axiom of Choice for this statement:
+theorem statement_true : ∀ n : ℕ, n + 0 = n := by
+  intro n
+  rfl
+-- #print axioms statement_true
+
+instance : Decidable (∀ n : ℕ, n + 0 = n) := isTrue statement_true
+
+def b₃ : Bool := decide (∀ n : ℕ, n + 0 = n)
+
+-- behind the scenes
+def b₄ : Bool := (decPropToBool (∀ n : ℕ, n + 0 = n)).coe
+-- #print axioms b₃
+-- #check decPropToBool
+--   p ↦ (decide p : Bool)
+
+-- or Lean can do it automatically:
+def b₅ : Bool := ∀ n : ℕ, n + 0 = n
+-- #print axioms b₅
+
+open Classical in
+noncomputable
+def goldbach_boolian : Bool :=
+  decide (∀ n, 2 < n → Even n → ∃ p q, p.Prime ∧ q.Prime ∧ p + q = n)
+
+theorem goldbach_true : goldbach_boolian = true := sorry
+
+/- ----------------------------- -/
+
 -- also worth mentioning that `if / then / else` expects a `Prop`
 -- #check ite
 -- if you give it a `Bool`, Lean will insert a coercion from Bool to Prop.
 
--- However, this coercion is not visible as an arrow in the goal state, because
+-- This coercion is not visible as an arrow in the goal state, because
 -- the arrow `↑` is shown only for coercions that are named functions and marked
 -- with the attribute `@[coe]`, for example `Nat.cast : ℕ → ℤ`.
 -- #check Nat.cast
@@ -874,28 +962,3 @@ def ite_Bool : ℕ → ℕ → ℕ := by
 -- If true then 2, else 1
 -- Evaluates to 2
 -- #eval ite_Bool 2 1
-
-theorem theorem_1 (A B : Bool) : A → B → A := fun a _ ↦ a
--- #check @theorem_1
-
--- def b₁ : Bool := decide (∀ n : ℕ, n + 0 = n)
-
-open Classical in
-noncomputable
-def b₂ : Bool := decide (∀ n : ℕ, n + 0 = n)
-
-theorem b₂_true : b₂ = true := by
-  rw [b₂]
-  have statement : (∀ n : ℕ, n + 0 = n) = True := by
-    apply eq_true
-    simp only [add_zero]
-    simp only [implies_true]
-  simp only [statement]
-  exact decide_true instDecidableTrue
-
-open Classical in
-noncomputable
-def goldbach_boolian : Bool :=
-  decide (∀ n, 2 < n → Even n → ∃ p q, p.Prime ∧ q.Prime ∧ p + q = n)
-
-theorem goldbach_true : goldbach_boolian = true := sorry
