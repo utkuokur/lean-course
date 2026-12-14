@@ -185,8 +185,8 @@ for each variety of limit. These examples have slick proofs using filters,
 but you can give a more traditional proof by using `Metric.tendsto_atTop`.
 -/
 
-#check Metric.tendsto_atTop
-#check exists_nat_ge
+-- #check Metric.tendsto_atTop
+-- #check exists_nat_ge
 
 open Filter
 
@@ -200,13 +200,13 @@ example : Tendsto (fun n : ℕ ↦ 1 / (n + 1 : ℝ)) atTop (nhds 0) := by
   use N
   intro n hn
   apply inv_lt_of_inv_lt₀
-  assumption
-  grw [nH]
-  have h₃ : (n: ℝ) + 1 > 0 := by positivity
-  have h₂ : ( |(n: ℝ) + 1| = ((n: ℝ) + 1) ) := abs_of_pos h₃
-  rw [h₂]
-  norm_cast
-  linarith
+  · assumption
+  · grw [nH]
+    have h₃ : (n: ℝ) + 1 > 0 := by positivity
+    have h₂ : ( |(n: ℝ) + 1| = ((n: ℝ) + 1) ) := abs_of_pos h₃
+    rw [h₂]
+    norm_cast
+    linarith
 
 -- example : Tendsto (fun n : ℕ ↦ 1 / (n + 1 : ℝ)) atTop (nhds 0) := by
 --   rw [Metric.tendsto_atTop]
@@ -218,13 +218,13 @@ example : Tendsto (fun n : ℕ ↦ 1 / (n + 1 : ℝ)) atTop (nhds 0) := by
 --   -- specialize h
 --   sorry
 -- #check dist_ne_zero
-#check Int.pairwise_one_le_dist
+-- #check Int.pairwise_one_le_dist
 
 
-example {b : ℝ} {hb : b ≥ 0} { h : ∀ ε > 0, b < ε } : b = 0 := by
+example {b : ℝ} {hb : b ≥ 0} {h : ∀ ε > 0, b < ε} : b = 0 := by
   apply le_antisymm
-  exact forall_gt_iff_le.mp h
-  assumption
+  · exact forall_gt_iff_le.mp h
+  · assumption
 
 example : ¬ ∃ a, Tendsto (fun n : ℕ ↦ (-1) ^ n) atTop (nhds a) := by
   --
@@ -235,10 +235,31 @@ example : ¬ ∃ a, Tendsto (fun n : ℕ ↦ (-1) ^ n) atTop (nhds a) := by
   simp only [one_div, gt_iff_lt, inv_pos, Nat.ofNat_pos,
     ge_iff_le, Int.reduceNeg, forall_const] at ha
   obtain ⟨N, hN ⟩ := ha
-  have h' : ∀ n ≥ N, (-1) ^ n = a := by
-    intro n hn
+  have h_con : ∀ (n : ℕ), N ≤ n → (-1) ^ n = a := by
+    intro n hnN
     have := @Int.pairwise_one_le_dist ((-1) ^ n) a
     grind
-
-
-  sorry
+    -- grind [Int.pairwise_one_le_dist, Pairwise]
+  by_cases ha : a = 1
+  · subst ha
+    by_cases h_ev : Even N
+    · specialize h_con (N+1)
+      simp at h_con
+      have : (-1) ^ N = 1 := Even.neg_one_pow h_ev
+      grind
+    · simp only [Nat.not_even_iff_odd] at h_ev
+      specialize h_con N
+      simp at h_con
+      simp only [Int.reduceNeg, Odd.neg_one_pow h_ev, reduceCtorEq] at h_con
+  · by_cases h_ev : Even N
+    · specialize h_con (N)
+      simp at h_con
+      have : (-1) ^ N = 1 := Even.neg_one_pow h_ev
+      grind
+    · simp only [Nat.not_even_iff_odd] at h_ev
+      specialize h_con (N+1)
+      simp only [le_add_iff_nonneg_right, zero_le,
+      Int.reduceNeg, forall_const] at h_con
+      apply ha
+      rw [<-h_con, pow_succ, Odd.neg_one_pow h_ev]
+      norm_num

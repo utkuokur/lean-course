@@ -233,7 +233,6 @@ noncomputable def vdW_mixed (k l : ℕ) (hk : k > 0) (hl : l > 0) : ℕ :=
         has_mono_AP_of_color hl c N 1
         }
 
-
 /-- `vdW 2 (max k l)` lies in the set whose minimum defines `vdW_mixed k l`. -/
 lemma vdW_mem_mixed_set (k l : ℕ) (hk : k > 0) (hl : l > 0) (hm : max k l > 0) :
     vdW 2 (max k l) zero_lt_two (lt_sup_of_lt_left hk) ∈
@@ -313,5 +312,6 @@ Concavity conjecture for mixed van der Waerden numbers:
 `v(k, ℓ) ≥ v(k + 1, ℓ - 1)` for each `k ≥ ℓ ≥ 2`.
 -/
 theorem P115 (k ℓ : ℕ) (hn : k ≥ ℓ) (hℓ : ℓ ≥ 2) :
-    vdW_mixed k ℓ (by omega) (by omega) ≥ vdW_mixed (k + 1) (ℓ - 1) (by omega) (by omega) := by
+    vdW_mixed k ℓ (by omega) (by omega)
+    ≥ vdW_mixed (k + 1) (ℓ - 1) (by omega) (by omega) := by
   sorry
